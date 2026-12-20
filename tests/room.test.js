@@ -45,3 +45,16 @@ test('parallel matches advance independently and reject another room’s credent
   assert.equal(rooms[0].state.config.keeperModes[0],'auto');
   assert.equal(rooms[1].status,'playing');
 });
+
+test('preflight does not reserve guest seat, expired rooms free resources, stale input stops', () => {
+  const r=new Room(300,'manual',0), a=connection(), b=connection();
+  assert.deepEqual(r.inspect(r.invite,'a'.repeat(32)),{team:1});
+  assert.deepEqual(r.inspect(r.invite,'b'.repeat(32)),{team:1});
+  assert.equal(r.seats[1].token,null);
+  r.attach(0,a,0);assert.equal(r.authorize(r.invite,'a'.repeat(32)),1);r.attach(1,b,0);
+  assert.deepEqual(r.inspect(r.invite,'b'.repeat(32)),{error:'INVITE_USED'});
+  r.receive(0,a,'{"type":"input","keeperAxis":1}',50);
+  r.advance(2100);assert.equal(r.seats[0].input.keeperAxis,0);
+  r.detach(0,a,2200);r.detach(1,b,2200);
+  assert.equal(r.advance(62201),false);assert.equal(r.status,'expired');
+});

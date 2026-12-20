@@ -1,5 +1,6 @@
 const PRODUCTION_API = 'https://borball-live.borball.workers.dev';
-export const API = ['127.0.0.1', 'localhost'].includes(location.hostname)
+const LAN = location.port === '8791' && location.protocol === 'http:';
+export const API = LAN ? location.origin : ['127.0.0.1', 'localhost'].includes(location.hostname)
   ? 'http://127.0.0.1:8790' : PRODUCTION_API;
 const key = id => `borball-room-${id}`;
 const hexToken = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), v => v.toString(16).padStart(2,'0')).join('');
@@ -13,6 +14,7 @@ const descriptions = {
   SESSION_REPLACED: 'Матч открыт в другой вкладке.',
   ORIGIN_DENIED: 'Сервер отклонил адрес страницы. Откройте официальный сайт BORBALL.',
   NETWORK: 'Нет доступа к игровому серверу. Проверьте сеть, VPN или другое подключение.',
+  RATE_LIMITED: 'Слишком много новых комнат. Подождите минуту и повторите попытку.',
   SERVER: 'Игровой сервер временно недоступен. Повторите подключение позже.',
 };
 class ConnectionError extends Error {
@@ -53,7 +55,7 @@ export function invitation(data) {
 export class FriendClient {
   constructor(data,onMessage,onStatus) {
     this.data=data;this.onMessage=onMessage;this.onStatus=onStatus;
-    this.closed=false;this.attempt=0;this.generation=0;this.transport='websocket';this.session=hexToken();
+    this.closed=false;this.attempt=0;this.generation=0;this.transport=LAN?'https':'websocket';this.session=hexToken();
     this.input={};this.commands=[];this.lastInputAt=0;this.lastInputKey='';this.interpolationMs=50;
     this.connect();
   }
@@ -93,7 +95,7 @@ export class FriendClient {
       this.fallback();
     };
   }
-  joined(team,duration){this.data.joined=true;save(this.data);this.attempt=0;this.status(this.transport==='https'?'Подключено · HTTPS':'Подключено',true);this.onMessage({type:'joined',team,duration});}
+  joined(team,duration){this.data.joined=true;save(this.data);this.attempt=0;this.status(this.transport==='https'?(LAN?'Подключено · локальная сеть':'Подключено · HTTPS'):'Подключено',true);this.onMessage({type:'joined',team,duration});}
   fallback(){if(this.closed)return;this.transport='https';this.interpolationMs=200;this.status('WebSocket недоступен. Пробуем HTTPS…');this.connect();}
   async poll(connect,generation){
     if(this.closed||generation!==this.generation)return;
@@ -117,7 +119,7 @@ export class FriendClient {
     if(retryable && ++this.attempt<=3){this.status(`${error.message} Попытка ${this.attempt} из 3…`);this.retry=setTimeout(()=>this.connect(),this.attempt*1500);return;}
     this.status(error.message,false,retryable||error.code==='SESSION_REPLACED');
   }
-  reconnect(){if(this.closed)return;this.attempt=0;this.transport='websocket';this.interpolationMs=50;this.session=hexToken();this.connect();}
+  reconnect(){if(this.closed)return;this.attempt=0;this.transport=LAN?'https':'websocket';this.interpolationMs=LAN?200:50;this.session=hexToken();this.connect();}
   send(message){
     if(message.type==='input'){
       this.input={keeperAxis:message.keeperAxis,keeperTarget:message.keeperTarget};

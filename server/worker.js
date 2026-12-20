@@ -18,6 +18,10 @@ export default {
     if(request.method==='OPTIONS') return new Response(null,{status:204,headers:cors});
     if(url.pathname==='/health') return json({ok:true,protocol:2,transports:['websocket','https']},200,cors);
     if(url.pathname==='/rooms' && request.method==='POST'){
+      if(env.CREATE_LIMIT){
+        const {success}=await env.CREATE_LIMIT.limit({key:request.headers.get('CF-Connecting-IP')||'unknown'});
+        if(!success)return json({error:'RATE_LIMITED'},429,cors);
+      }
       let body;try{body=await readBody(request);}catch{return json({error:'INVALID_REQUEST'},400,cors);}
       const id=crypto.randomUUID().replaceAll('-','');
       const result=await env.ROOMS.get(env.ROOMS.idFromName(id)).fetch('https://room/init',{method:'POST',body:JSON.stringify(body)});

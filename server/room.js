@@ -88,6 +88,7 @@ export class Room {
   advance(now = Date.now()) {
     for (let i=0;i<2;i++) {
       const s=this.seats[i];
+      if (now-s.lastInput>2000 && (s.input.keeperAxis || s.input.keeperTarget!==null))s.input=emptyInput();
       if (s.socket && now-s.seen>15000) { const socket=s.socket; this.detach(i,socket,now); try {socket.close(4000,'Timeout');} catch {} }
     }
     if (this.status === 'playing') {

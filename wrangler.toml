@@ -10,3 +10,10 @@ class_name = "MatchRoom"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["MatchRoom"]
+
+[[ratelimits]]
+name = "CREATE_LIMIT"
+namespace_id = "610284"
+[ratelimits.simple]
+limit = 6
+period = 60

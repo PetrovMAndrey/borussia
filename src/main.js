@@ -1,4 +1,4 @@
-import { API, FriendClient, createRoom, roomFromURL, invitation } from './ui/friend.js?v=connection2';
+import { API, FriendClient, createRoom, roomFromURL, invitation } from './ui/friend.js?v=connection3';
 import { FRAME_TIME, TICK_RATE } from './constants.js';
 import { createMatch, setKeeperMode } from './game/state.js';
 import { step } from './game/sim.js';
@@ -76,7 +76,7 @@ function updateKeeperMode() {
   input.enable(manual && screen === 'live' && !paused && (!network || connected));
   byId('keeper-name').textContent = network ? (localTeam===0?'Боруссия':'Майнц 05') : 'Ваш вратарь';
   byId('connection-status').hidden = !network;
-  byId('connection-status').textContent = connected ? (network?.transport==='https'?'HTTPS':'Онлайн') : 'Нет связи';
+  byId('connection-status').textContent = connected ? (network?.transport==='https'?(location.port==='8791'?'LAN':'HTTPS'):'Онлайн') : 'Нет связи';
   byId('pitch-mode').textContent = network ? `${localTeam === 0 ? 'Вы: Боруссия' : 'Вы: Майнц 05'} · ${connected ? (manual ? 'Ручное' : 'Авто') : 'Нет связи'}` : manual ? 'Ручной вратарь' : 'Автоматический вратарь';
   input.showPosition(state.teams[localTeam].players[0]);
 }
