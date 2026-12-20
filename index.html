@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png?v=borball">
   <meta name="theme-color" content="#111a16">
   <title>BORBALL — футбольный симулятор</title>
-  <link rel="stylesheet" href="./styles.css?v=friend1">
+  <link rel="stylesheet" href="./styles.css?v=connection2">
 </head>
 <body>
   <header class="site-header">
@@ -49,7 +49,7 @@
         <div class="pitch-header"><span class="pitch-title"><span class="live-dot" id="live-dot"></span><span id="pitch-title">Стартовая расстановка</span></span><span id="pitch-mode">Автоматический вратарь</span></div>
         <div class="pitch-wrap" id="pitch-wrap">
           <canvas id="pitch" aria-label="Футбольное поле. В режиме ручного вратаря нажимайте или ведите пальцем по полю." tabindex="0"></canvas>
-          <div class="pitch-message" id="pitch-message" hidden role="status"></div>
+          <div id="network-alert" role="status" hidden></div><div class="pitch-message" id="pitch-message" hidden role="status"></div>
           <div class="orientation-hint" id="orientation-hint" role="status" hidden>↻ Поверните устройство горизонтально для большего поля</div>
           <div class="paused-overlay" id="paused-overlay" hidden><strong>Пауза</strong><button id="resume-overlay" class="primary-button" type="button">Продолжить матч</button></div>
         </div>
@@ -59,7 +59,7 @@
             <button type="button" id="pause" class="secondary-button">Ⅱ Пауза</button>
             <button type="button" id="stats-toggle" class="secondary-button" aria-controls="live-panel" aria-expanded="false">Статистика</button>
             <button type="button" id="fullscreen-toggle" class="secondary-button" aria-pressed="false" title="Полноэкранный режим">Полный экран</button>
-            <button type="button" id="exit" class="text-button">Новый матч</button>
+            <button type="button" id="retry-live" class="secondary-button" hidden>Подключиться</button><button type="button" id="exit" class="text-button">Новый матч</button>
           </div>
         </div>
         <div class="keeper-control" id="keeper-control" hidden>
@@ -90,7 +90,7 @@
           <button class="primary-button start-button" type="submit">Начать матч <span aria-hidden="true">→</span></button>
           <p id="setup-error" role="alert" hidden></p><p class="setup-note">Составы условные. Полевые футболисты играют автоматически.</p>
         </form>
-        <div id="waiting" class="panel-content" hidden><div class="panel-heading"><span class="eyebrow">СОВМЕСТНЫЙ МАТЧ</span><h2>Ожидание друга</h2></div><p id="room-status" role="status">Подключение…</p><div id="invite-box" hidden><label for="invite-link">Ссылка-приглашение</label><input id="invite-link" readonly><button id="copy-invite" type="button" class="primary-button full-width">Копировать ссылку</button></div><button id="cancel-room" type="button" class="secondary-button full-width">Выйти</button></div>
+        <div id="waiting" class="panel-content" hidden><div class="panel-heading"><span class="eyebrow">СОВМЕСТНЫЙ МАТЧ</span><h2>Ожидание друга</h2></div><p id="room-status" role="status">Подключение…</p><div id="invite-box" hidden><label for="invite-link">Ссылка-приглашение</label><input id="invite-link" readonly><button id="copy-invite" type="button" class="primary-button full-width">Копировать ссылку</button></div><button id="retry-room" type="button" class="primary-button full-width" hidden>Повторить подключение</button><button id="cancel-room" type="button" class="secondary-button full-width">Выйти</button></div>
         <div id="live-panel" class="panel-content" hidden>
           <div class="panel-heading live-panel-heading"><div><span class="eyebrow" id="live-eyebrow">МАТЧ ИДЁТ</span><h2>Статистика</h2></div><button id="stats-close" class="secondary-button" type="button" aria-label="Закрыть статистику">×</button></div>
           <div class="stat-team-label"><span>БМГ</span><span>М05</span></div>
@@ -104,12 +104,12 @@
           <div class="stat-team-label"><span>БМГ</span><span>М05</span></div>
           <div id="result-stats" class="stats"></div>
           <button class="primary-button start-button" id="rematch" type="button">Сыграть ещё <span aria-hidden="true">→</span></button>
-          <button class="secondary-button full-width" id="result-settings" type="button">Настройки нового матча</button>
+          <p id="result-network-status" role="status"></p><button id="retry-result" type="button" class="primary-button full-width" hidden>Повторить подключение</button><button class="secondary-button full-width" id="result-settings" type="button">Настройки нового матча</button>
         </div>
       </aside>
     </div>
     <footer class="site-footer"><span>BORBALL · Игровой прототип</span><span>Футбол в реальном времени</span></footer>
   </main>
-  <script type="module" src="./src/main.js?v=friend1"></script>
+  <script type="module" src="./src/main.js?v=connection2"></script>
 </body>
 </html>

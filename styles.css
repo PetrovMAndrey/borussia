@@ -341,3 +341,4 @@ body.live-screen .keeper-control.automatic .keeper-range { opacity: .48; }
 #connection-status[data-peer="auto"]:not([hidden])::after { content:' · друг — авто'; }
 #connection-status[hidden] { display:none; }
 .game-options .unavailable { opacity:.6; cursor:not-allowed; }
+#network-alert { position:absolute; z-index:4; top:8px; left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 16px); color:#fff; background:#173c2eeb; border-radius:8px; padding:8px 12px; font-size:12px; text-align:center; box-shadow:0 2px 8px #0005; pointer-events:none; }

@@ -1,4 +1,4 @@
-import { API, FriendClient, createRoom, roomFromURL, invitation } from './ui/friend.js';
+import { API, FriendClient, createRoom, roomFromURL, invitation } from './ui/friend.js?v=connection2';
 import { FRAME_TIME, TICK_RATE } from './constants.js';
 import { createMatch, setKeeperMode } from './game/state.js';
 import { step } from './game/sim.js';
@@ -76,7 +76,7 @@ function updateKeeperMode() {
   input.enable(manual && screen === 'live' && !paused && (!network || connected));
   byId('keeper-name').textContent = network ? (localTeam===0?'Боруссия':'Майнц 05') : 'Ваш вратарь';
   byId('connection-status').hidden = !network;
-  byId('connection-status').textContent = connected ? 'Онлайн' : 'Нет связи';
+  byId('connection-status').textContent = connected ? (network?.transport==='https'?'HTTPS':'Онлайн') : 'Нет связи';
   byId('pitch-mode').textContent = network ? `${localTeam === 0 ? 'Вы: Боруссия' : 'Вы: Майнц 05'} · ${connected ? (manual ? 'Ручное' : 'Авто') : 'Нет связи'}` : manual ? 'Ручной вратарь' : 'Автоматический вратарь';
   input.showPosition(state.teams[localTeam].players[0]);
 }
@@ -91,6 +91,7 @@ for (const button of document.querySelectorAll('[data-keeper-mode]')) {
 
 function preview() {
   if(network){network.close();network=null;const url=new URL(location.href);url.searchParams.delete('room');url.hash='';history.replaceState(null,'',url);}
+  byId('retry-live').hidden=true;byId('retry-room').hidden=true;byId('retry-result').hidden=true;byId('network-alert').hidden=true;
   localTeam=0; renderer.localTeam=0; connected=false; byId('rematch').disabled=false; byId('rematch').textContent='Сыграть ещё';
   paused = false;
   accumulator = 0;
@@ -105,7 +106,7 @@ async function startMatch() {
   if(new FormData(setup).get('game')==='friend'){
     if (!API) { byId('setup-error').textContent='Сетевой сервер пока недоступен. Одиночный режим работает.'; byId('setup-error').hidden=false; return; }
     const button=setup.querySelector('[type=submit]');button.disabled=true;byId('setup-error').hidden=true;
-    try{const data=await createRoom(settings().duration,settings().keeperMode);joinRoom(data);}catch{byId('setup-error').textContent='Не удалось создать матч. Проверьте подключение к интернету.';byId('setup-error').hidden=false;}finally{button.disabled=false;}return;
+    try{const data=await createRoom(settings().duration,settings().keeperMode);joinRoom(data);}catch(error){byId('setup-error').textContent=error.message||'Не удалось создать матч. Проверьте подключение к интернету.';byId('setup-error').hidden=false;}finally{button.disabled=false;}return;
   }
   state = createMatch({ ...settings(), seed: crypto.getRandomValues(new Uint32Array(1))[0] });
   previous = capturePositions(state);
@@ -176,7 +177,7 @@ new ResizeObserver(() => renderer.draw(state, previous, 1, screen !== 'setup')).
 function frame(now) {
   if(network && screen==='live'){
     if(now-lastSend>=50){network.send({type:'input',...input.sample()});lastSend=now;}
-    renderer.draw(state,previous,Math.min(1,(now-receivedAt)/50),true);input.showPosition(state.teams[localTeam].players[0]);
+    renderer.draw(state,previous,Math.min(1,(now-receivedAt)/network.interpolationMs),true);input.showPosition(state.teams[localTeam].players[0]);
   } else if (screen === 'live' && !paused) {
     if (lastFrame !== null) accumulator += (now - lastFrame) / 1000;
     lastFrame = now;
@@ -215,12 +216,13 @@ function joinRoom(data){
     if(next==='waiting')byId('room-status').textContent=msg.status==='expired'?'Комната закрыта':'Ожидаем второго участника…';
     if(next==='result'){byId('rematch').textContent=msg.ready[localTeam]?'Ожидаем друга…':'Сыграть ещё';byId('rematch').disabled=msg.ready[localTeam];}
     if(next==='live'){byId('connection-status').dataset.peer = msg.connected[1-localTeam] ? 'online' : 'auto';byId('live-eyebrow').textContent=msg.connected[1-localTeam]?'МАТЧ ИДЁТ':'ДРУГ ОТКЛЮЧИЛСЯ · АВТО';updateKeeperMode();updateUI();}
-  },status=>{connected=status==='Подключено';byId('room-status').textContent=status;if(network)updateKeeperMode();});
+  },(status,details)=>{connected=details.connected;byId('room-status').textContent=status;byId('retry-room').hidden=!details.retry;byId('retry-live').hidden=!details.retry;byId('retry-result').hidden=!details.retry;byId('connection-status').title=status;byId('network-alert').textContent=status;byId('network-alert').hidden=connected||screen!=='live';byId('result-network-status').textContent=connected?'':status;if(network)updateKeeperMode();});
   byId('header-mode').textContent='Совместный матч · 11 × 11';
 }
+for(const id of ['retry-room','retry-live','retry-result'])byId(id).addEventListener('click',()=>network?.reconnect());
 byId('cancel-room').addEventListener('click',preview);
 byId('copy-invite').addEventListener('click',async()=>{const field=byId('invite-link');try{await navigator.clipboard.writeText(field.value);byId('copy-invite').textContent='Ссылка скопирована';}catch{field.select();}});
 preview();
-const restored=API ? roomFromURL() : null; if(restored)joinRoom(restored);
+const restored=API ? roomFromURL() : null; if(restored)joinRoom(restored);else if(new URL(location.href).searchParams.has('room')){byId('setup-error').textContent='Некорректная ссылка-приглашение. Попросите друга отправить полную ссылку ещё раз.';byId('setup-error').hidden=false;}
 if(!API){const option=setup.querySelector('input[value="friend"]');option.disabled=true;option.closest('label').title='Сетевой сервер ещё не опубликован';option.closest('label').classList.add('unavailable');}
 requestAnimationFrame(frame);

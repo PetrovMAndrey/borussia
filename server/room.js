@@ -23,17 +23,22 @@ export class Room {
     this.state = createMatch({duration: this.duration});
   }
   credentials() { return {hostToken: this.seats[0].token, inviteToken: this.invite}; }
-  authorize(credential, resume) {
-    if (!validToken(credential)) return -1;
+  inspect(credential, resume) {
+    if (!validToken(credential)) return { error: 'INVALID_INVITE' };
     const existing = this.seats.findIndex(seat => seat.token === credential);
-    if (existing >= 0) return existing;
-    if (credential === this.invite && this.seats[1].token && resume === this.seats[1].token) return 1;
-    if (credential === this.invite && !this.seats[1].token && validToken(resume) && resume !== this.seats[0].token && resume !== this.invite) {
-      this.seats[1].token = resume;
-      return 1;
-    }
-    return -1;
+    if (existing >= 0) return { team: existing };
+    if (credential !== this.invite) return { error: 'INVALID_INVITE' };
+    if (!validToken(resume) || resume === this.seats[0].token || resume === this.invite) return { error: 'INVALID_SECRET' };
+    if (this.seats[1].token && resume !== this.seats[1].token) return { error: 'INVITE_USED' };
+    return { team: 1 };
   }
+  authorize(credential, resume) {
+    const { team } = this.inspect(credential, resume);
+    if (team === undefined) return -1;
+    if (team === 1 && !this.seats[1].token) this.seats[1].token = resume;
+    return team;
+  }
+
   attach(index, socket, now = Date.now()) {
     const seat = this.seats[index];
     const old = seat.socket;
@@ -60,7 +65,8 @@ export class Room {
     if (++seat.messages>50) return;
     let msg; try { msg = JSON.parse(raw); } catch { return; }
     if (!msg || typeof msg !== 'object') return;
-    if (msg.type === 'ping') { seat.seen=now; return; }
+    if (msg.type === 'leave') { this.detach(index, socket, now); try { socket.close(1000, 'Left'); } catch {} return; }
+    if (msg.type === 'ping') { seat.seen=now; if(!socket.pollSession){try{socket.send(JSON.stringify({type:'pong'}));}catch{}} return; }
     if (msg.type === 'input' && this.status === 'playing') {
       if (now-seat.lastInput < 25) return;
       seat.lastInput=now; seat.seen=now;
@@ -82,7 +88,7 @@ export class Room {
   advance(now = Date.now()) {
     for (let i=0;i<2;i++) {
       const s=this.seats[i];
-      if (s.socket && now-s.seen>12000) { const socket=s.socket; this.detach(i,socket,now); try {socket.close(4000,'Timeout');} catch {} }
+      if (s.socket && now-s.seen>15000) { const socket=s.socket; this.detach(i,socket,now); try {socket.close(4000,'Timeout');} catch {} }
     }
     if (this.status === 'playing') {
       let ticks=Math.min(120,Math.floor((now-this.last)*TICK_RATE/1000));
@@ -97,7 +103,8 @@ export class Room {
       this.broadcast();
     }
     const timeout=this.status==='waiting'?600000:300000;
-    if(this.status!=='playing' && now-this.activity>timeout){this.status='expired';this.broadcast();for(const s of this.seats){try{s.socket?.close(4002,'Expired');}catch{}} return false;}
+    const empty = !this.seats.some(s => s.socket);
+    if ((empty && now-this.activity>60000) || (this.status!=='playing' && now-this.activity>timeout)){this.status='expired';this.broadcast();for(const s of this.seats){try{s.socket?.close(4002,'Expired');}catch{}} return false;}
     return true;
   }
   snapshot(events = this.events) {
@@ -105,7 +112,7 @@ export class Room {
     return {type:'snapshot',status:this.status,round:this.round,connected:this.seats.map(s=>!!s.socket),ready:this.seats.map(s=>s.ready),events,state:{tick,config,phase,message,score,stats,lastGoalTeam,restartTeam,ball:{x:roundPosition(ball.x),y:roundPosition(ball.y),z:roundPosition(ball.z),owner:ball.owner},teams:teams.map(t=>({index:t.index,players:t.players.map(({idx,number,role,x,y,down})=>({idx,number,role,x:roundPosition(x),y:roundPosition(y),down}))}))}};
   }
   broadcast() {
-    for(const seat of this.seats) if(seat.socket) {
+    for(const seat of this.seats) if(seat.socket && !seat.socket.pollSession) {
       const events=this.events.filter(e=>e.id>seat.sentEvent);
       try{seat.socket.send(JSON.stringify(this.snapshot(events)));seat.sentEvent=this.sequence;}catch{}
     }
