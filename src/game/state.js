@@ -27,7 +27,7 @@ export function createMatch(options = {}) {
     seed: opts.seed | 0,
     config: {
       durationTicks: Math.round((Number.isFinite(opts.duration) && opts.duration > 0 ? opts.duration : 180) * TICK_RATE),
-      keeperMode: opts.keeperMode === 'manual' ? 'manual' : 'auto',
+      keeperModes: (opts.keeperModes ?? [opts.keeperMode, 'auto']).map(mode => mode === 'manual' ? 'manual' : 'auto'),
       offside: opts.offside !== false,
     },
     phase: 'kickoff', // kickoff | play | goal | restart | fulltime
@@ -51,6 +51,12 @@ export function createMatch(options = {}) {
 
   setupKickoff(state, 0);
   return state;
+}
+
+export function setKeeperMode(state, team, mode) {
+  if ((team !== 0 && team !== 1) || (mode !== 'manual' && mode !== 'auto')) return false;
+  state.config.keeperModes[team] = mode;
+  return true;
 }
 
 function newBall() {

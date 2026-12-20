@@ -1,5 +1,5 @@
 import { FRAME_TIME, TICK_RATE } from './constants.js';
-import { createMatch } from './game/state.js';
+import { createMatch, setKeeperMode } from './game/state.js';
 import { step } from './game/sim.js';
 import { capturePositions, Renderer } from './render/renderer.js';
 import { KeeperInput } from './ui/input.js?v=rail';
@@ -53,12 +53,29 @@ function changeScreen(next) {
   byId('live-dot').classList.toggle('active', next === 'live');
   byId('match-status').textContent = next === 'setup' ? 'ПОДГОТОВКА К МАТЧУ' : next === 'live' ? 'МАТЧ В ПРЯМОМ ЭФИРЕ' : 'МАТЧ ЗАВЕРШЁН';
   byId('pitch-title').textContent = next === 'setup' ? 'Стартовая расстановка' : next === 'live' ? 'Матч идёт' : '';
-  const manual = state.config.keeperMode === 'manual';
+  const manual = state.config.keeperModes[0] === 'manual';
   byId('pitch-mode').textContent = manual ? 'Ручной вратарь' : 'Автоматический вратарь';
-  byId('keeper-control').hidden = !(manual && next === 'live');
-  input.enable(manual && next === 'live' && !paused);
+  byId('keeper-control').hidden = next !== 'live';
+  updateKeeperMode();
   updateUI();
   renderer.draw(state, previous, 1, next !== 'setup');
+}
+
+function updateKeeperMode() {
+  const manual = state.config.keeperModes[0] === 'manual';
+  for (const button of document.querySelectorAll('[data-keeper-mode]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.keeperMode === state.config.keeperModes[0]));
+  }
+  byId('keeper-control').classList.toggle('automatic', !manual);
+  input.enable(manual && screen === 'live' && !paused);
+  input.showPosition(state.teams[0].players[0]);
+}
+
+for (const button of document.querySelectorAll('[data-keeper-mode]')) {
+  button.addEventListener('click', () => {
+    if (screen !== 'live') return;
+    if (setKeeperMode(state, 0, button.dataset.keeperMode)) updateKeeperMode();
+  });
 }
 
 function preview() {
@@ -88,7 +105,7 @@ function finish() {
   paused = false; accumulator = 0;
   const [home,away] = state.score;
   byId('result-title').textContent = home === away ? 'Ничья' : home > away ? 'Победа «Боруссии»!' : 'Победа «Майнца»';
-  byId('result-caption').textContent = `${state.config.durationTicks / TICK_RATE / 60} мин · ${state.config.keeperMode === 'manual' ? 'Ручной вратарь' : 'Автоматический вратарь'}`;
+  byId('result-caption').textContent = `${state.config.durationTicks / TICK_RATE / 60} мин · ${state.config.keeperModes[0] === 'manual' ? 'Ручной вратарь' : 'Автоматический вратарь'}`;
   byId('result-score').textContent = `${home} : ${away}`;
   updateResultStats(state);
   changeScreen('result');
@@ -103,7 +120,7 @@ function setPaused(value) {
   byId('pitch-title').textContent = paused ? 'Пауза' : 'Матч идёт';
   byId('live-eyebrow').textContent = paused ? 'МАТЧ ПРИОСТАНОВЛЕН' : 'МАТЧ ИДЁТ';
   byId('live-dot').classList.toggle('active', !paused);
-  input.enable(!paused && state.config.keeperMode === 'manual');
+  updateKeeperMode();
   updateUI();
 }
 

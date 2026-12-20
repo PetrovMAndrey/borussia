@@ -63,7 +63,11 @@
           </div>
         </div>
         <div class="keeper-control" id="keeper-control" hidden>
-          <div><strong>Ваш вратарь</strong><span id="control-help">↑ ↓</span></div>
+          <div class="keeper-heading"><strong>Ваш вратарь</strong><span id="control-help">↑ ↓</span></div>
+          <div class="keeper-mode-toggle" role="group" aria-label="Режим вратаря">
+            <button type="button" data-keeper-mode="manual" aria-pressed="true">Ручное</button>
+            <button type="button" data-keeper-mode="auto" aria-pressed="false">Авто</button>
+          </div>
           <label class="keeper-range">
             <span class="keeper-track" aria-hidden="true"><span class="keeper-handle"></span></span>
             <input id="keeper-position" type="range" min="-83" max="83" value="0" step="1" aria-label="Позиция вратаря" aria-orientation="horizontal">
@@ -79,8 +83,8 @@
             <label class="option"><input type="radio" name="duration" value="300"><span><strong>5</strong><small>мин</small></span></label>
           </div></fieldset>
           <fieldset><legend>Управление вратарём</legend><div class="mode-options">
-            <label class="mode-option"><input type="radio" name="mode" value="auto" checked><span class="radio-mark"></span><span><strong>Автоматическое</strong><small>Вся команда играет сама</small></span></label>
-            <label class="mode-option"><input type="radio" name="mode" value="manual"><span class="radio-mark"></span><span><strong>Ручное</strong><small>Вы защищаете ворота «Боруссии»</small></span></label>
+            <label class="mode-option"><input type="radio" name="mode" value="auto"><span class="radio-mark"></span><span><strong>Автоматическое</strong><small>Вся команда играет сама</small></span></label>
+            <label class="mode-option"><input type="radio" name="mode" value="manual" checked><span class="radio-mark"></span><span><strong>Ручное</strong><small>Вы защищаете ворота «Боруссии»</small></span></label>
           </div></fieldset>
           <button class="primary-button start-button" type="submit">Начать матч <span aria-hidden="true">→</span></button>
           <p class="setup-note">Составы условные. Полевые футболисты играют автоматически.</p>

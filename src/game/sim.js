@@ -234,11 +234,11 @@ function updatePlayers(state, input) {
   }
   const intents = state.teams.map((team, t) => team.players.map((p, i) => {
     if (p.down > 0) return { x: 0, y: 0 };
-    const manual = i === 0 && t === 0 && state.config.keeperMode === 'manual';
+    const manual = i === 0 && state.config.keeperModes[t] === 'manual';
     const ownsBall = state.ball.owner?.team === t && state.ball.owner.idx === i;
     const takingRestart = state.restartTaker === 0 && state.ball.protectedFor === t
       && state.ball.protectMode === 'untilTouch';
-    if (manual && !ownsBall && !takingRestart) return keeperIntent(state, t, input);
+    if (manual && !ownsBall && !takingRestart) return keeperIntent(state, t, Array.isArray(input) ? input[t] ?? {} : t === 0 ? input : {});
     const mv = aiMove(state, t, i);
     return { ...mv, slide: aiWantsSlide(state, t, i) };
   }));

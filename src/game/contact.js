@@ -4,12 +4,11 @@ import { clamp } from '../util.js';
 /** Resolve player contacts, including coincident centres and multi-player crowds. */
 export function separatePlayers(state) {
   const players = state.teams.flatMap(team => team.players);
-  const manualKeeperOwns = state.ball.owner?.team === 0 && state.ball.owner.idx === 0;
-  const manualKeeperRestart = state.restartTaker === 0 && state.ball.protectedFor === 0;
-  const manualKeeper = state.config.keeperMode === 'manual' && !manualKeeperOwns && !manualKeeperRestart
-    ? state.teams[0].players[0] : null;
+  const manualKeepers = state.teams.filter(team => state.config.keeperModes[team.index] === 'manual'
+    && !(state.ball.owner?.team === team.index && state.ball.owner.idx === 0)
+    && !(state.restartTaker === 0 && state.ball.protectedFor === team.index)).map(team => team.players[0]);
   const restartTaker = state.phase === 'restart' ? state.teams[state.restartTeam].players[state.restartTaker] : null;
-  const anchored = player => player === manualKeeper || player === restartTaker;
+  const anchored = player => manualKeepers.includes(player) || player === restartTaker;
 
   // Revisit contacts: separating A and B may push B into C. Small tolerances
   // avoid repeated corrections to already separated bodies.

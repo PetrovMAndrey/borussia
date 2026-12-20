@@ -24,6 +24,7 @@ export class Renderer {
     this.pitch = document.createElement('canvas');
     this.portraitQuery = matchMedia('(orientation: portrait)');
     this.view = null;
+    this.localTeam = 0;
   }
 
   resize(active) {
@@ -61,7 +62,7 @@ export class Renderer {
       for (const player of team.players) {
         const p = position(previous.players[team.index][player.idx], player, alpha);
         const { x, y } = worldToScreen(view, p.x, p.y);
-        const controlled = active && state.config.keeperMode === 'manual' && team.index === 0 && player.idx === 0;
+        const controlled = active && state.config.keeperModes[team.index] === 'manual' && team.index === this.localTeam && player.idx === 0;
         const owns = state.ball.owner?.team === team.index && state.ball.owner.idx === player.idx;
         const keeper = player.role === 'gk';
         const outline = team.index === 0 ? '#1b683d' : '#8a302d';

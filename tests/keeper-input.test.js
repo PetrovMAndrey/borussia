@@ -33,3 +33,20 @@ test('portrait slider maps left and right consistently with the bottom goal', ()
   assert.equal(Math.round(screenToCrossGoal(view, left.x, left.y)), FIELD.cx + min);
   assert.equal(Math.round(screenToCrossGoal(view, right.x, right.y)), FIELD.cx + max);
 });
+
+import { createMatch, setKeeperMode } from '../src/game/state.js';
+import { step } from '../src/game/sim.js';
+
+test('both keepers switch modes mid-match independently without resetting state', () => {
+  const state = createMatch({duration: 60, keeperModes: ['auto','auto']});
+  for(let i=0;i<70;i++) step(state);
+  const tick = state.tick, score = [...state.score], stats = structuredClone(state.stats);
+  const positions = state.teams.map(team => team.players[0].x);
+  assert.ok(setKeeperMode(state, 0, 'manual'));
+  assert.ok(setKeeperMode(state, 1, 'manual'));
+  assert.equal(state.tick,tick);assert.deepEqual(state.score,score);assert.deepEqual(state.stats,stats);
+  assert.deepEqual(state.teams.map(team=>team.players[0].x),positions);
+  for(let i=0;i<35;i++) step(state,[{keeperTarget:FIELD.cx-65},{keeperTarget:FIELD.cx+65}]);
+  assert.ok(state.teams[0].players[0].x<FIELD.cx-20);assert.ok(state.teams[1].players[0].x>FIELD.cx+20);
+  assert.ok(setKeeperMode(state,1,'auto'));assert.deepEqual(state.config.keeperModes,['manual','auto']);
+});

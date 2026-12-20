@@ -118,6 +118,6 @@ export class KeeperInput {
   showPosition(keeper) {
     // While dragging the slider the thumb shows the requested position. All
     // other input paths and automatic recoveries display the actual goalkeeper.
-    if (this.pointer?.element !== this.range && this.enabled) this.setRangeValue(keeper.x - FIELD.cx);
+    if (this.pointer?.element !== this.range) this.setRangeValue(keeper.x - FIELD.cx);
   }
 }

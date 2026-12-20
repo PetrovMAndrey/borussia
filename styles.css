@@ -313,3 +313,19 @@ body.fullscreen-mode.live-screen .pitch-actions button { flex: 1 1 0; max-width:
   body.fullscreen-mode.live-screen .score span { margin-inline: 4px; }
   body.fullscreen-mode.live-screen .clock { font-size: 12px; padding-inline: 6px; }
 }
+.keeper-mode-toggle { display: flex; padding: 2px; gap: 2px; border: 1px solid #c5d5c8; background: #dce9dd; border-radius: 7px; flex-shrink: 0; }
+.keeper-mode-toggle button { flex: 1; border: 0; border-radius: 5px; background: transparent; padding: 5px 8px; min-height: 28px; color: #35523f; font-size: 11px; font-weight: 720; }
+.keeper-mode-toggle button[aria-pressed='true'] { background: #fff; color: #176e42; box-shadow: 0 1px 5px #24463028; }
+body.live-screen .keeper-control>div.keeper-mode-toggle { max-width: none; display: flex; }
+body.live-screen .keeper-control.automatic .keeper-range { opacity: .48; }
+@media (orientation: landscape) and (min-aspect-ratio: 8/5), (orientation: landscape) and (max-height: 540px) {
+  body.live-screen .keeper-mode-toggle { width: 100%; }
+  body.live-screen .keeper-mode-toggle button { min-height: 30px; }
+}
+@media (orientation: portrait) and (max-width: 580px) {
+  body.live-screen .keeper-control { display: grid; grid-template-columns: auto 1fr; gap: 2px 6px; }
+  body.live-screen .keeper-control .keeper-heading { display: flex; gap: 4px; max-width: none; align-items: center; }
+  body.live-screen .keeper-control .keeper-heading strong { margin: 0; }
+  body.live-screen .keeper-mode-toggle { justify-self: end; }
+  body.live-screen .keeper-range { grid-column: 1 / -1; width: 100%; max-width: none; min-height: 42px; }
+}
