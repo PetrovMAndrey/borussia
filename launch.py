@@ -14,7 +14,7 @@ except OSError:
 
 with server:
     url = f'http://127.0.0.1:{server.server_port}/'
-    print(f'Боруссия — {url}\nЗакройте окно терминала для остановки раздачи файлов.', flush=True)
+    print(f'BORBALL — {url}\nЗакройте окно терминала для остановки раздачи файлов.', flush=True)
     webbrowser.open(url)
     try:
         server.serve_forever()
