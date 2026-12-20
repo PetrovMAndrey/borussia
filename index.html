@@ -15,13 +15,13 @@
   <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png?v=borball">
   <meta name="theme-color" content="#111a16">
   <title>BORBALL — футбольный симулятор</title>
-  <link rel="stylesheet" href="./styles.css?v=rail">
+  <link rel="stylesheet" href="./styles.css?v=friend1">
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="./" aria-label="BORBALL, главная"><img class="brand-mark" src="./assets/logo.svg?v=borball" width="42" height="42" alt="" aria-hidden="true"><span>BORBALL<span class="brand-sub">ФУТБОЛЬНЫЙ СИМУЛЯТОР</span></span></a>
-      <span class="header-tag"><span class="small-dot"></span> Локальный матч · 11 × 11</span>
+      <span class="header-tag"><span class="small-dot"></span> <span id="header-mode">Локальный матч · 11 × 11</span></span>
     </div>
   </header>
   <main class="workspace">
@@ -63,7 +63,7 @@
           </div>
         </div>
         <div class="keeper-control" id="keeper-control" hidden>
-          <div class="keeper-heading"><strong>Ваш вратарь</strong><span id="control-help">↑ ↓</span></div>
+          <div class="keeper-heading"><strong id="keeper-name">Ваш вратарь</strong><span id="connection-status" hidden></span><span id="control-help">↑ ↓</span></div>
           <div class="keeper-mode-toggle" role="group" aria-label="Режим вратаря">
             <button type="button" data-keeper-mode="manual" aria-pressed="true">Ручное</button>
             <button type="button" data-keeper-mode="auto" aria-pressed="false">Авто</button>
@@ -77,6 +77,7 @@
       <aside class="side-panel" aria-label="Панель матча">
         <form id="setup" class="panel-content">
           <div class="panel-heading"><span class="eyebrow">ПЕРЕД ИГРОЙ</span><h2>Настройка матча</h2></div>
+          <fieldset><legend>Режим игры</legend><div class="game-options"><label class="mode-option"><input type="radio" name="game" value="solo" checked><span class="radio-mark"></span><strong>Одиночный</strong></label><label class="mode-option"><input type="radio" name="game" value="friend"><span class="radio-mark"></span><strong>Играть с другом</strong></label></div></fieldset>
           <fieldset><legend>Продолжительность</legend><div class="duration-options">
             <label class="option"><input type="radio" name="duration" value="60"><span><strong>1</strong><small>мин</small></span></label>
             <label class="option"><input type="radio" name="duration" value="180" checked><span><strong>3</strong><small>мин</small></span></label>
@@ -87,8 +88,9 @@
             <label class="mode-option"><input type="radio" name="mode" value="manual" checked><span class="radio-mark"></span><span><strong>Ручное</strong><small>Вы защищаете ворота «Боруссии»</small></span></label>
           </div></fieldset>
           <button class="primary-button start-button" type="submit">Начать матч <span aria-hidden="true">→</span></button>
-          <p class="setup-note">Составы условные. Полевые футболисты играют автоматически.</p>
+          <p id="setup-error" role="alert" hidden></p><p class="setup-note">Составы условные. Полевые футболисты играют автоматически.</p>
         </form>
+        <div id="waiting" class="panel-content" hidden><div class="panel-heading"><span class="eyebrow">СОВМЕСТНЫЙ МАТЧ</span><h2>Ожидание друга</h2></div><p id="room-status" role="status">Подключение…</p><div id="invite-box" hidden><label for="invite-link">Ссылка-приглашение</label><input id="invite-link" readonly><button id="copy-invite" type="button" class="primary-button full-width">Копировать ссылку</button></div><button id="cancel-room" type="button" class="secondary-button full-width">Выйти</button></div>
         <div id="live-panel" class="panel-content" hidden>
           <div class="panel-heading live-panel-heading"><div><span class="eyebrow" id="live-eyebrow">МАТЧ ИДЁТ</span><h2>Статистика</h2></div><button id="stats-close" class="secondary-button" type="button" aria-label="Закрыть статистику">×</button></div>
           <div class="stat-team-label"><span>БМГ</span><span>М05</span></div>
@@ -108,6 +110,6 @@
     </div>
     <footer class="site-footer"><span>BORBALL · Игровой прототип</span><span>Футбол в реальном времени</span></footer>
   </main>
-  <script type="module" src="./src/main.js?v=rail"></script>
+  <script type="module" src="./src/main.js?v=friend1"></script>
 </body>
 </html>

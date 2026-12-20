@@ -329,3 +329,15 @@ body.live-screen .keeper-control.automatic .keeper-range { opacity: .48; }
   body.live-screen .keeper-mode-toggle { justify-self: end; }
   body.live-screen .keeper-range { grid-column: 1 / -1; width: 100%; max-width: none; min-height: 42px; }
 }
+
+.game-options { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.game-options .mode-option { padding:10px; min-height:46px; gap:7px; font-size: .88rem; }
+#invite-box { display:grid; gap:10px; min-width:0; }
+#invite-box[hidden] { display:none; }
+#invite-link { min-width:0; width:100%; padding:10px; border:1px solid #c5d1c5; border-radius:8px; color:#173b2a; background:#f6faf6; }
+#room-status, #setup-error { font-size:.9rem; line-height:1.5; }
+#setup-error { color:#a52c2c; }
+#connection-status { font-size:10px; color:#17663e; }
+#connection-status[data-peer="auto"]:not([hidden])::after { content:' · друг — авто'; }
+#connection-status[hidden] { display:none; }
+.game-options .unavailable { opacity:.6; cursor:not-allowed; }

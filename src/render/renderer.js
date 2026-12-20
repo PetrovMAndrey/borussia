@@ -6,9 +6,9 @@ export function capturePositions(state) {
   return { ball: { x: state.ball.x, y: state.ball.y, z: state.ball.z }, players: state.teams.map(team => team.players.map(p => ({ x: p.x, y: p.y }))) };
 }
 
-function position(a, b, alpha) {
+function position(a, b, alpha, limit = 32) {
   // Kickoff and restart repositioning should appear immediately.
-  return Math.hypot(a.x - b.x, a.y - b.y) > 32 ? b : { x: lerp(a.x,b.x,alpha), y: lerp(a.y,b.y,alpha) };
+  return Math.hypot(a.x - b.x, a.y - b.y) > limit ? b : { x: lerp(a.x,b.x,alpha), y: lerp(a.y,b.y,alpha) };
 }
 
 function disc(ctx, x, y, radius, fill, stroke, width = 1) {
@@ -79,7 +79,7 @@ export class Renderer {
         ctx.globalAlpha = 1;
       }
     }
-    const ball = position(previous.ball, state.ball, alpha);
+    const ball = position(previous.ball, state.ball, alpha, 65);
     const z = lerp(previous.ball.z, state.ball.z, alpha);
     const point = worldToScreen(view, ball.x, ball.y);
     const r = Math.max(4.7, 9.2 * scale);
