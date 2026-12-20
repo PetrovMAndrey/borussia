@@ -95,11 +95,16 @@ function keeperMove(state, teamIdx) {
   const gy = ownGoalY(team);
   const inBox = Math.abs(b.y - gy) < PEN_D && Math.abs(b.x - FIELD.cx) < PEN_W / 2;
 
-  // The keeper plays the same at every difficulty. Holding him back measurably
-  // made his team stronger rather than weaker, so he is no place for a handicap.
+  // The keeper plays the same at every difficulty. Anticipate a shot’s
+  // cross-goal position, then use the normal movement and collision rules.
   let tx;
   let ty;
-  if (inBox && dist(k.x, k.y, b.x, b.y) < 90) {
+  const timeToLine = (gy + team.attackDir * 18 - b.y) / b.vy;
+  const interceptX = b.x + b.vx * timeToLine;
+  if (!b.owner && b.lastKick?.kind === 'shot' && b.lastKick.team !== teamIdx && timeToLine > 0 && timeToLine < 0.9 && Math.abs(interceptX - FIELD.cx) < GOAL_W / 2 + 16) {
+    tx = clamp(interceptX, FIELD.cx - GOAL_W / 2 - 10, FIELD.cx + GOAL_W / 2 + 10);
+    ty = gy + team.attackDir * 18;
+  } else if (inBox && dist(k.x, k.y, b.x, b.y) < 90) {
     // Come out for the ball.
     tx = b.x;
     ty = b.y;
@@ -148,7 +153,7 @@ function findPassTarget(state, teamIdx, from) {
     if (clearance < 27 || marker < 26) continue;
 
     // Similar options vary slightly from one possession to the next.
-    const score = forward * 0.85 + marker * 1.3 - d * 0.35 + Math.min(clearance, 65) * 0.65 + randRange(state, -10, 10);
+    const score = forward * 1.15 + marker * 1.1 - d * 0.28 + Math.min(clearance, 65) * 0.65 + randRange(state, -10, 10);
     if (score > bestScore) {
       bestScore = score;
       best = m;
@@ -191,19 +196,18 @@ function ownerAction(state, teamIdx, i) {
 
   // Shooting (allowed sooner than passing: a first-time shot is fine).
   if (p.holdTicks >= 5 && dGoal < skill.shootRange && Math.abs(p.x - goalX) < 210) {
-    let aimX = goalX + randRange(state, -GOAL_W / 2 + 12, GOAL_W / 2 - 12);
-    // The draw below is skipped entirely when there is no error to add, so HARD
-    // consumes exactly the same random numbers as it always did.
+    let aimX = goalX + randRange(state, -GOAL_W / 2 - 9, GOAL_W / 2 + 9);
+    // Add only the difficulty-specific aiming error.
     if (skill.aimError) aimX += randRange(state, -skill.aimError, skill.aimError);
     const d = norm(aimX - p.x, goalY - p.y);
-    const lift = dGoal > 170 ? randRange(state, 0, 90) : 0;
-    return { x: d.x, y: d.y, kick: { kind: 'shot', dx: d.x, dy: d.y, power: speedForDistance(873), lift } };
+    const lift = dGoal > 170 ? randRange(state, 0, 155) : randRange(state, 0, 65);
+    return { x: d.x, y: d.y, kick: { kind: 'shot', dx: d.x, dy: d.y, power: speedForDistance(randRange(state, 740, 896)), lift } };
   }
 
   // Under pressure: pass.
-  if (settled && (pressure < skill.pressure || p.holdTicks > 44)) {
+  if (settled && (pressure < skill.pressure || p.holdTicks > 32)) {
     const mate = findPassTarget(state, teamIdx, p);
-    if (mate && (pressure < skill.pressure || advanceOf(team, mate.y) > advanceOf(team, p.y) + 0.06)) {
+    if (mate && (pressure < skill.pressure || advanceOf(team, mate.y) > advanceOf(team, p.y) + 0.04)) {
       let aimX = mate.x + mate.vx * 0.2;
       let aimY = mate.y + mate.vy * 0.2;
       if (skill.passError) {
@@ -318,7 +322,8 @@ export function aiMove(state, teamIdx, i) {
 
   if (weHaveBall) {
     // Get available: push up a little towards the opponent's goal.
-    ty += team.attackDir * 38;
+    ty += team.attackDir * (p.role === 'fw' ? 65 : 46);
+    ty = posFor(team, 0, holdTheLine(state, teamIdx, advanceOf(team, ty))).y;
     tx += (home.x - FIELD.cx) * 0.15;
   } else {
     // Defend: get between the ball and our own goal. Dropping off further than

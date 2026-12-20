@@ -171,9 +171,7 @@ export const KEEPER_HOLD_TICKS = 40;
 // the ball untouchable for the whole match.
 export const KEEPER_HOLD_MAX = 330;
 
-// CPU difficulty. HARD is the original behaviour and is deliberately left at the
-// neutral values (no delay, no error, multiplier 1), so picking it reproduces the
-// game exactly as it played before difficulties existed.
+// CPU difficulty. HARD is the neutral profile (no delay, no error, multiplier 1).
 //
 // These only ever apply to a CPU team. Your own AI team-mates always play at full
 // strength - weakening them would make the game harder for you, not easier.
@@ -227,7 +225,7 @@ export const AI_LEVELS = {
     aimError: 0,
     passError: 0,
     settleTicks: 14,
-    shootRange: 265,
+    shootRange: 305,
     pressure: 52,
     speed: 1,
     slideChance: 0.35,
