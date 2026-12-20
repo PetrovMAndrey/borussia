@@ -34,7 +34,8 @@ export class FullscreenController {
     document.body.classList.toggle('fullscreen-mode', this.active);
     document.body.classList.toggle('fullscreen-fallback', this.mode === 'fallback');
     this.button.setAttribute('aria-pressed', String(this.active));
-    this.button.textContent = this.active ? 'Выйти из экрана' : 'Полный экран';
+    this.button.textContent = this.active ? 'Выйти' : 'Полный экран';
+    this.button.setAttribute('aria-label', this.active ? 'Выйти из полноэкранного режима' : 'Полноэкранный режим');
     this.hint.hidden = !(this.active && this.touchDevice && this.portrait.matches);
   }
 

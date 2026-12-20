@@ -2,8 +2,8 @@ import { FRAME_TIME, TICK_RATE } from './constants.js';
 import { createMatch } from './game/state.js';
 import { step } from './game/sim.js';
 import { capturePositions, Renderer } from './render/renderer.js';
-import { KeeperInput } from './ui/input.js';
-import { FullscreenController } from './ui/fullscreen.js';
+import { KeeperInput } from './ui/input.js?v=rail';
+import { FullscreenController } from './ui/fullscreen.js?v=rail';
 import { byId, createStats, EventFeed, phaseMessage, updateScore } from './ui/panels.js';
 
 const setup = byId('setup');
@@ -33,10 +33,9 @@ function updateUI() {
   byId('pitch-message').hidden = !message || paused;
   if (screen === 'live') {
     updateStats(state);
-    input.showPosition(state.teams[0].players[0]);
     byId('control-help').textContent = renderer.portraitQuery.matches
-      ? 'Ведите пальцем вдоль нижних ворот или используйте ← →'
-      : 'Ведите пальцем или мышью вдоль левых ворот, либо используйте ↑ ↓';
+      ? '← →'
+      : '↑ ↓';
   }
 }
 
@@ -53,7 +52,7 @@ function changeScreen(next) {
   byId('pause').hidden = next !== 'live';
   byId('live-dot').classList.toggle('active', next === 'live');
   byId('match-status').textContent = next === 'setup' ? 'ПОДГОТОВКА К МАТЧУ' : next === 'live' ? 'МАТЧ В ПРЯМОМ ЭФИРЕ' : 'МАТЧ ЗАВЕРШЁН';
-  byId('pitch-title').textContent = next === 'setup' ? 'Стартовая расстановка' : next === 'live' ? 'Матч идёт' : 'Финальный счёт';
+  byId('pitch-title').textContent = next === 'setup' ? 'Стартовая расстановка' : next === 'live' ? 'Матч идёт' : '';
   const manual = state.config.keeperMode === 'manual';
   byId('pitch-mode').textContent = manual ? 'Ручной вратарь' : 'Автоматический вратарь';
   byId('keeper-control').hidden = !(manual && next === 'live');
@@ -76,7 +75,7 @@ function startMatch() {
   state = createMatch({ ...settings(), seed: crypto.getRandomValues(new Uint32Array(1))[0] });
   previous = capturePositions(state);
   accumulator = 0; lastFrame = null; lastUI = 0; paused = false;
-  input.clear(); byId('keeper-position').value = '0';
+  input.clear(); input.setRangeValue(0);
   feed.clear();
   byId('paused-overlay').hidden = true;
   byId('pause').textContent = 'Ⅱ Пауза';
@@ -154,6 +153,7 @@ function frame(now) {
     if (state.phase === 'fulltime') finish();
     else {
       renderer.draw(state, previous, Math.min(1, accumulator / FRAME_TIME), true);
+      input.showPosition(state.teams[0].players[0]);
       if (now - lastUI >= 100) { updateUI(); lastUI = now; }
     }
   }
