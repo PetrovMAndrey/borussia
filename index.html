@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Боруссия">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Футбольный симулятор 11 на 11 с ручным управлением вратарём.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./favicon.ico" sizes="32x32">
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="./assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#111a16">
+  <title>Боруссия — футбольный симулятор</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" aria-label="Боруссия, главная"><img class="brand-mark" src="./assets/logo.svg" width="42" height="42" alt="" aria-hidden="true"><span>БОРУССИЯ<span class="brand-sub">ФУТБОЛЬНЫЙ СИМУЛЯТОР</span></span></a>
+      <span class="header-tag"><span class="small-dot"></span> Локальный матч · 11 × 11</span>
+    </div>
+  </header>
+  <main class="workspace">
+    <section class="match-heading" aria-label="Информация о матче">
+      <div><p class="eyebrow" id="match-status">ПОДГОТОВКА К МАТЧУ</p><h1>Игровой центр</h1></div>
+      <span class="match-format">11 на 11 <span>·</span> Товарищеский матч</span>
+    </section>
+    <section class="scoreboard" aria-label="Табло">
+      <div class="team team-home">
+        <span class="team-badge home-badge" aria-hidden="true">Б</span>
+        <div><span class="team-name">Боруссия</span><span class="team-city">Мёнхенгладбах</span></div>
+      </div>
+      <div class="score-center">
+        <div class="score" id="score" aria-label="Счёт">0<span>:</span>0</div>
+        <div class="clock" id="clock" aria-label="Оставшееся время">03:00</div>
+      </div>
+      <div class="team team-away">
+        <div><span class="team-name">Майнц 05</span><span class="team-city">Майнц</span></div>
+        <span class="team-badge away-badge" aria-hidden="true">05</span>
+      </div>
+      <div class="time-track" aria-hidden="true"><div id="time-progress"></div></div>
+    </section>
+    <div class="match-layout">
+      <section class="pitch-panel" aria-label="Игровое поле">
+        <div class="pitch-header"><span class="pitch-title"><span class="live-dot" id="live-dot"></span><span id="pitch-title">Стартовая расстановка</span></span><span id="pitch-mode">Автоматический вратарь</span></div>
+        <div class="pitch-wrap" id="pitch-wrap">
+          <canvas id="pitch" aria-label="Футбольное поле. В режиме ручного вратаря нажимайте или ведите пальцем по полю." tabindex="0"></canvas>
+          <div class="pitch-message" id="pitch-message" hidden role="status"></div>
+          <div class="orientation-hint" id="orientation-hint" role="status" hidden>↻ Поверните устройство горизонтально для большего поля</div>
+          <div class="paused-overlay" id="paused-overlay" hidden><strong>Пауза</strong><button id="resume-overlay" class="primary-button" type="button">Продолжить матч</button></div>
+        </div>
+        <div class="pitch-footer">
+          <div class="legend"><span><i class="disc home-disc"></i> Боруссия</span><span><i class="disc away-disc"></i> Майнц 05</span><span><i class="disc ball-disc"></i> Мяч</span></div>
+          <div id="pitch-actions" class="pitch-actions" hidden>
+            <button type="button" id="pause" class="secondary-button">Ⅱ Пауза</button>
+            <button type="button" id="stats-toggle" class="secondary-button" aria-controls="live-panel" aria-expanded="false">Статистика</button>
+            <button type="button" id="fullscreen-toggle" class="secondary-button" aria-pressed="false" title="Полноэкранный режим">Полный экран</button>
+            <button type="button" id="exit" class="text-button">Новый матч</button>
+          </div>
+        </div>
+        <div class="keeper-control" id="keeper-control" hidden>
+          <div><strong>Ваш вратарь</strong><span id="control-help">Перемещайте мышь вдоль ворот или используйте ↑ ↓</span></div>
+          <label class="keeper-range"><span>Край</span><input id="keeper-position" type="range" min="-83" max="83" value="0" step="1" aria-label="Позиция вратаря"><span>Край</span></label>
+        </div>
+      </section>
+      <aside class="side-panel" aria-label="Панель матча">
+        <form id="setup" class="panel-content">
+          <div class="panel-heading"><span class="eyebrow">ПЕРЕД ИГРОЙ</span><h2>Настройка матча</h2></div>
+          <fieldset><legend>Продолжительность</legend><div class="duration-options">
+            <label class="option"><input type="radio" name="duration" value="60"><span><strong>1</strong><small>мин</small></span></label>
+            <label class="option"><input type="radio" name="duration" value="180" checked><span><strong>3</strong><small>мин</small></span></label>
+            <label class="option"><input type="radio" name="duration" value="300"><span><strong>5</strong><small>мин</small></span></label>
+          </div></fieldset>
+          <fieldset><legend>Управление вратарём</legend><div class="mode-options">
+            <label class="mode-option"><input type="radio" name="mode" value="auto" checked><span class="radio-mark"></span><span><strong>Автоматическое</strong><small>Вся команда играет сама</small></span></label>
+            <label class="mode-option"><input type="radio" name="mode" value="manual"><span class="radio-mark"></span><span><strong>Ручное</strong><small>Вы защищаете ворота «Боруссии»</small></span></label>
+          </div></fieldset>
+          <button class="primary-button start-button" type="submit">Начать матч <span aria-hidden="true">→</span></button>
+          <p class="setup-note">Составы условные. Полевые футболисты играют автоматически.</p>
+        </form>
+        <div id="live-panel" class="panel-content" hidden>
+          <div class="panel-heading live-panel-heading"><div><span class="eyebrow" id="live-eyebrow">МАТЧ ИДЁТ</span><h2>Статистика</h2></div><button id="stats-close" class="secondary-button" type="button" aria-label="Закрыть статистику">×</button></div>
+          <div class="stat-team-label"><span>БМГ</span><span>М05</span></div>
+          <div id="stats" class="stats"></div>
+          <div class="events-heading"><h3>События</h3><span id="event-count"></span></div>
+          <ol id="events" class="events" aria-label="События матча"></ol>
+        </div>
+        <div id="result" class="panel-content" hidden>
+          <div class="panel-heading"><span class="eyebrow">ФИНАЛЬНЫЙ СВИСТОК</span><h2 id="result-title">Матч завершён</h2><p id="result-caption"></p></div>
+          <div class="result-score" id="result-score"></div>
+          <div class="stat-team-label"><span>БМГ</span><span>М05</span></div>
+          <div id="result-stats" class="stats"></div>
+          <button class="primary-button start-button" id="rematch" type="button">Сыграть ещё <span aria-hidden="true">→</span></button>
+          <button class="secondary-button full-width" id="result-settings" type="button">Настройки нового матча</button>
+        </div>
+      </aside>
+    </div>
+    <footer class="site-footer"><span>Боруссия · Игровой прототип</span><span>Футбол в реальном времени</span></footer>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
